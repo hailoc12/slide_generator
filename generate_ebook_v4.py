@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lộc Đặng Ebook v4 — Mini Tool Banner Generator — DOCX Generator"""
 
+import os
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -77,22 +78,37 @@ def _add_callout(doc, ctype, text):
     _font(run_text, size=11, color=BLACK)
 
 
-def _add_screenshot_placeholder(doc, filename, caption):
-    """Add a bordered placeholder box for screenshot."""
+def _add_screenshot(doc, filename, caption, screenshots_dir='screenshots'):
+    """Insert real screenshot image with caption, or placeholder if file missing."""
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     _spacing(p, before=12, after=4)
-    pPr = p._element.get_or_add_pPr()
-    pPr.append(parse_xml(
-        f'<w:pBdr {nsdecls("w")}>'
-        f'<w:top w:val="single" w:sz="8" w:space="8" w:color="DDDDDD"/>'
-        f'<w:left w:val="single" w:sz="8" w:space="8" w:color="DDDDDD"/>'
-        f'<w:bottom w:val="single" w:sz="8" w:space="8" w:color="DDDDDD"/>'
-        f'<w:right w:val="single" w:sz="8" w:space="8" w:color="DDDDDD"/>'
-        f'</w:pBdr>'))
-    pPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="F5F5F5" w:val="clear"/>'))
-    run = p.add_run(f'[CHÈN ẢNH: {filename}]')
-    _font(run, size=11, color=GRAY, italic=True)
+
+    img_path = os.path.join(screenshots_dir, filename)
+    if os.path.exists(img_path):
+        # Insert real image — max width 14cm to fit A4 margins
+        # python-docx: doc.add_picture returns InlineShape, must call on doc not run
+        doc.add_picture(img_path, width=Cm(14.0))
+        # Move the picture into the centered paragraph
+        pic_paragraph = doc.paragraphs[-1]
+        pic_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _spacing(pic_paragraph, before=12, after=4)
+        # Remove the empty paragraph we created above
+        p._element.getparent().remove(p._element)
+    else:
+        # Fallback: placeholder box
+        pPr = p._element.get_or_add_pPr()
+        pPr.append(parse_xml(
+            f'<w:pBdr {nsdecls("w")}>'
+            f'<w:top w:val="single" w:sz="8" w:space="8" w:color="DDDDDD"/>'
+            f'<w:left w:val="single" w:sz="8" w:space="8" w:color="DDDDDD"/>'
+            f'<w:bottom w:val="single" w:sz="8" w:space="8" w:color="DDDDDD"/>'
+            f'<w:right w:val="single" w:sz="8" w:space="8" w:color="DDDDDD"/>'
+            f'</w:pBdr>'))
+        pPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="F5F5F5" w:val="clear"/>'))
+        run = p.add_run(f'[CHÈN ẢNH: {filename}]')
+        _font(run, size=11, color=GRAY, italic=True)
+
     # Caption
     cap = doc.add_paragraph()
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -400,7 +416,7 @@ def add_ch2(doc):
 
     _body(doc, 'Chương này hướng dẫn chi tiết cách sử dụng công cụ tùy chỉnh thương hiệu (brand-customizer-v3.html) để tạo ra banner generator riêng cho thương hiệu của bạn. Mỗi bước đều có hình minh họa thực tế.')
 
-    _add_screenshot_placeholder(doc, '01-full-interface.png', 'Hình 2.1 — Giao diện tổng quan của công cụ tùy chỉnh thương hiệu')
+    _add_screenshot(doc, '01-full-interface.png', 'Hình 2.1 — Giao diện tổng quan của công cụ tùy chỉnh thương hiệu')
 
     _h2(doc, 'Bước 1: Mở công cụ')
 
@@ -416,7 +432,7 @@ def add_ch2(doc):
 
     _body(doc, 'Phần đầu tiên trong bảng điều khiển bên trái là "Logo thương hiệu". Click vào vùng upload để chọn file logo từ máy tính.')
 
-    _add_screenshot_placeholder(doc, '02-form-panel.png', 'Hình 2.2 — Bảng điều khiển với phần logo, thông tin thương hiệu, và màu sắc')
+    _add_screenshot(doc, '02-form-panel.png', 'Hình 2.2 — Bảng điều khiển với phần logo, thông tin thương hiệu, và màu sắc')
 
     _h3(doc, 'Yêu cầu file logo')
     _bullet(doc, 'Định dạng: JPG, PNG, SVG, hoặc WebP')
@@ -462,9 +478,9 @@ def add_ch2(doc):
     _bold_body(doc, 'Quảng cáo: ', 'Thông điệp chính, Ưu đãi, Lời kêu gọi hành động và link')
     _bold_body(doc, 'Tuyển dụng: ', 'Vị trí tuyển dụng, Mức lương, Địa điểm')
 
-    _add_screenshot_placeholder(doc, '05-purpose-honor.png', 'Hình 2.3 — Giao diện khi chọn mục đích "Vinh danh"')
+    _add_screenshot(doc, '05-purpose-honor.png', 'Hình 2.3 — Giao diện khi chọn mục đích "Vinh danh"')
 
-    _add_screenshot_placeholder(doc, '06-purpose-ads.png', 'Hình 2.4 — Giao diện khi chọn mục đích "Quảng cáo"')
+    _add_screenshot(doc, '06-purpose-ads.png', 'Hình 2.4 — Giao diện khi chọn mục đích "Quảng cáo"')
 
     _body(doc, 'Nhập nội dung mặc định cho 3 trường. Nội dung này sẽ được điền sẵn trong banner generator, giúp đội marketing không cần nhập lại từ đầu mỗi lần tạo banner.')
 
@@ -472,7 +488,7 @@ def add_ch2(doc):
 
     _body(doc, 'Mỗi thay đổi trong form bên trái được cập nhật ngay vào vùng xem trước bên phải. Banner generator đã tùy chỉnh hiển thị trong một iframe — bạn có thể tương tác trực tiếp: chọn mẫu, nhập nội dung, xem banner thật.')
 
-    _add_screenshot_placeholder(doc, '03-preview-collapsed.png', 'Hình 2.5 — Vùng xem trước với banner generator đã tùy chỉnh')
+    _add_screenshot(doc, '03-preview-collapsed.png', 'Hình 2.5 — Vùng xem trước với banner generator đã tùy chỉnh')
 
     _add_callout(doc, 'tip', 'Nhấn nút "Làm mới" nếu vùng xem trước không tự cập nhật. Nhấn "Thu gọn" để ẩn iframe khi chỉ cần chỉnh form.')
 
@@ -480,7 +496,7 @@ def add_ch2(doc):
 
     _body(doc, 'Cuộn xuống cuối trang để thấy phần "Tải về" với các lựa chọn:')
 
-    _add_screenshot_placeholder(doc, '04-download-section.png', 'Hình 2.6 — Phần tải về với các lựa chọn')
+    _add_screenshot(doc, '04-download-section.png', 'Hình 2.6 — Phần tải về với các lựa chọn')
 
     _bold_body(doc, 'Tải Banner Tool (.html): ', 'File HTML standalone — file quan trọng nhất. Mở bằng Chrome/Edge để tạo banner không giới hạn. Chỉ cần điền "Tên thương hiệu" và "Website" trước khi tải.')
 
@@ -670,7 +686,7 @@ def add_ch4(doc):
 
     _add_callout(doc, 'tip', 'Nếu tiêu đề quá dài và bị tràn ra ngoài banner, hãy giảm cỡ chữ tiêu đề xuống (ví dụ từ 84px xuống 72px) hoặc dùng nút "Tự động căn chỉnh" trong accordion "Tiện ích".')
 
-    _add_screenshot_placeholder(doc, '01-full-interface.png', 'Hình 4.1 — Kết quả banner khóa học đào tạo với mẫu 1')
+    _add_screenshot(doc, '01-full-interface.png', 'Hình 4.1 — Kết quả banner khóa học đào tạo với mẫu 1')
 
     _h3(doc, 'Biến thể')
     _body(doc, 'Thử thay đổi mẫu và kích thước cho cùng nội dung:')
@@ -698,7 +714,7 @@ def add_ch4(doc):
 
     _add_callout(doc, 'key', 'Mẫu 3 (Đen sang trọng) và mẫu 11 (Speaker featured) là hai lựa chọn tốt nhất cho vinh danh. Mẫu 11 đặc biệt ấn tượng khi có ảnh chân dung người được vinh danh.')
 
-    _add_screenshot_placeholder(doc, '05-purpose-honor.png', 'Hình 4.2 — Cấu hình mục đích Vinh danh')
+    _add_screenshot(doc, '05-purpose-honor.png', 'Hình 4.2 — Cấu hình mục đích Vinh danh')
 
     _h3(doc, 'Mẹo cho banner vinh danh')
     _bullet(doc, 'Dùng font "Playfair Display" cho tiêu đề — tạo cảm giác sang trọng')
@@ -723,7 +739,7 @@ def add_ch4(doc):
     _numbered(doc, 'Tăng cỡ chữ tiêu đề lên 90-100px cho thông điệp chính nổi bật')
     _numbered(doc, 'Nhấn "Tải PNG 2x"')
 
-    _add_screenshot_placeholder(doc, '06-purpose-ads.png', 'Hình 4.3 — Cấu hình mục đích Quảng cáo')
+    _add_screenshot(doc, '06-purpose-ads.png', 'Hình 4.3 — Cấu hình mục đích Quảng cáo')
 
     _add_callout(doc, 'tip', 'Cho banner quảng cáo, thông điệp chính phải đọc được trong 3 giây. Dùng chữ to, ít chữ, và nhiều khoảng trắng. Tránh chọn mẫu có quá nhiều chi tiết trang trí.')
 
@@ -745,7 +761,7 @@ def add_ch4(doc):
     _numbered(doc, 'Điều chỉnh vị trí nội dung sang "Trái" cho cân đối với layout Magazine')
     _numbered(doc, 'Nhấn "Tải PNG 2x"')
 
-    _add_screenshot_placeholder(doc, '07-purpose-event.png', 'Hình 4.4 — Cấu hình mục đích Sự kiện')
+    _add_screenshot(doc, '07-purpose-event.png', 'Hình 4.4 — Cấu hình mục đích Sự kiện')
 
     _add_callout(doc, 'warning', 'Mẫu 7 (Magazine) có layout chia hai cột. Nội dung bên trái hiển thị thương hiệu và tiêu đề, bên phải hiển thị chi tiết. Hãy đặt vị trí nội dung "Trái" hoặc "Giữa" cho kết quả tốt nhất.')
 
