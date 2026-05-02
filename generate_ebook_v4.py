@@ -126,17 +126,43 @@ def _body(doc, text):
 
 
 def _h2(doc, text):
-    p = doc.add_paragraph()
-    _spacing(p, before=18, after=8)
-    run = p.add_run(text)
-    _font(run, size=20, color=NAVY, bold=True)
+    """Section heading — uses Heading 2 style for TOC navigation."""
+    p = doc.add_heading(text, level=2)
+    p.paragraph_format.space_before = Pt(18)
+    p.paragraph_format.space_after = Pt(8)
+    for run in p.runs:
+        run.font.color.rgb = NAVY
+        run.font.name = 'Arial'
+        run.font.size = Pt(20)
+        run.font.bold = True
+        rPr = run._element.get_or_add_rPr()
+        rFonts = rPr.find(qn('w:rFonts'))
+        if rFonts is None:
+            rFonts = parse_xml(f'<w:rFonts {nsdecls("w")}/>')
+            rPr.insert(0, rFonts)
+        rFonts.set(qn('w:ascii'), 'Arial')
+        rFonts.set(qn('w:hAnsi'), 'Arial')
+        rFonts.set(qn('w:cs'), 'Arial')
 
 
 def _h3(doc, text):
-    p = doc.add_paragraph()
-    _spacing(p, before=12, after=6)
-    run = p.add_run(text)
-    _font(run, size=16, color=BLACK, bold=True)
+    """Sub-heading — uses Heading 3 style for TOC navigation."""
+    p = doc.add_heading(text, level=3)
+    p.paragraph_format.space_before = Pt(12)
+    p.paragraph_format.space_after = Pt(6)
+    for run in p.runs:
+        run.font.color.rgb = BLACK
+        run.font.name = 'Arial'
+        run.font.size = Pt(16)
+        run.font.bold = True
+        rPr = run._element.get_or_add_rPr()
+        rFonts = rPr.find(qn('w:rFonts'))
+        if rFonts is None:
+            rFonts = parse_xml(f'<w:rFonts {nsdecls("w")}/>')
+            rPr.insert(0, rFonts)
+        rFonts.set(qn('w:ascii'), 'Arial')
+        rFonts.set(qn('w:hAnsi'), 'Arial')
+        rFonts.set(qn('w:cs'), 'Arial')
 
 
 def _bullet(doc, text):
@@ -278,15 +304,31 @@ def add_toc(doc):
 #  CHAPTER HELPERS
 # ══════════════════════════════════════════════════════
 def ch_title(doc, num, title):
+    """Chapter title — uses Heading 1 style for TOC navigation. Adds page break before."""
+    doc.add_page_break()
+
     if num:
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(2)
         r = p.add_run(f'Chương {num}')
         _font(r, size=16, color=RED)
-    p = doc.add_paragraph()
+
+    p = doc.add_heading(title, level=1)
     p.paragraph_format.space_after = Pt(4)
-    r = p.add_run(title)
-    _font(r, size=28, color=RED, bold=True)
+    for run in p.runs:
+        run.font.color.rgb = RED
+        run.font.name = 'Arial'
+        run.font.size = Pt(28)
+        run.font.bold = True
+        rPr = run._element.get_or_add_rPr()
+        rFonts = rPr.find(qn('w:rFonts'))
+        if rFonts is None:
+            rFonts = parse_xml(f'<w:rFonts {nsdecls("w")}/>')
+            rPr.insert(0, rFonts)
+        rFonts.set(qn('w:ascii'), 'Arial')
+        rFonts.set(qn('w:hAnsi'), 'Arial')
+        rFonts.set(qn('w:cs'), 'Arial')
+
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(12)
     r = p.add_run('━' * 50)
@@ -715,6 +757,7 @@ def add_ch4(doc):
     _add_callout(doc, 'key', 'Mẫu 3 (Đen sang trọng) và mẫu 11 (Speaker featured) là hai lựa chọn tốt nhất cho vinh danh. Mẫu 11 đặc biệt ấn tượng khi có ảnh chân dung người được vinh danh.')
 
     _add_screenshot(doc, '05-purpose-honor.png', 'Hình 4.2 — Cấu hình mục đích Vinh danh')
+    _add_screenshot(doc, '08-banner-honor.png', 'Hình 4.2b — Kết quả banner vinh danh với mẫu 3 (Đen sang trọng)')
 
     _h3(doc, 'Mẹo cho banner vinh danh')
     _bullet(doc, 'Dùng font "Playfair Display" cho tiêu đề — tạo cảm giác sang trọng')
@@ -740,6 +783,7 @@ def add_ch4(doc):
     _numbered(doc, 'Nhấn "Tải PNG 2x"')
 
     _add_screenshot(doc, '06-purpose-ads.png', 'Hình 4.3 — Cấu hình mục đích Quảng cáo')
+    _add_screenshot(doc, '09-banner-ads.png', 'Hình 4.3b — Kết quả banner quảng cáo với mẫu 5 (Tối giản)')
 
     _add_callout(doc, 'tip', 'Cho banner quảng cáo, thông điệp chính phải đọc được trong 3 giây. Dùng chữ to, ít chữ, và nhiều khoảng trắng. Tránh chọn mẫu có quá nhiều chi tiết trang trí.')
 
@@ -762,6 +806,7 @@ def add_ch4(doc):
     _numbered(doc, 'Nhấn "Tải PNG 2x"')
 
     _add_screenshot(doc, '07-purpose-event.png', 'Hình 4.4 — Cấu hình mục đích Sự kiện')
+    _add_screenshot(doc, '10-banner-event.png', 'Hình 4.4b — Kết quả banner sự kiện với mẫu 7 (Magazine)')
 
     _add_callout(doc, 'warning', 'Mẫu 7 (Magazine) có layout chia hai cột. Nội dung bên trái hiển thị thương hiệu và tiêu đề, bên phải hiển thị chi tiết. Hãy đặt vị trí nội dung "Trái" hoặc "Giữa" cho kết quả tốt nhất.')
 
@@ -784,6 +829,8 @@ def add_ch4(doc):
     _numbered(doc, 'Nhấn "Tải PNG 2x"')
 
     _add_callout(doc, 'tip', 'Banner tuyển dụng nên dùng tone chuyên nghiệp nhưng thân thiện. Mẫu 4 (Split) và mẫu 8 (Executive navy) là hai lựa chọn tốt nhất. Tránh màu quá sặc sỡ — ứng viên cần cảm thấy tin tưởng.')
+
+    _add_screenshot(doc, '11-banner-recruit.png', 'Hình 4.5 — Kết quả banner tuyển dụng với mẫu 4 (Split đen/trắng)')
 
     _h3(doc, 'Xuất tất cả mẫu cùng lúc')
 
